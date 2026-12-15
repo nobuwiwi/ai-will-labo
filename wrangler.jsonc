@@ -1,9 +1,0 @@
-{
-  // Cloudflare Workers の静的アセットとして dist/ を配信する設定
-  "name": "ai-will-labo",
-  "compatibility_date": "2026-12-08",
-  "assets": {
-    "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
-}
