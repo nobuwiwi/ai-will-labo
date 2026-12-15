@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import GadgetsComingSoon from '../../components/GadgetsComingSoon.astro';
+import { getProducts } from '../../lib';
+
+const products = await getProducts();
+---
+<Base title="発明品 / Gadgets" description="AI-Will-Laboが開発したプロダクトの一覧です。">
+  <section class="container page">
+    <p class="eyebrow">Gadgets Archive</p>
+    <h1 class="section-title">発明品一覧</h1>
+    <p class="intro">AI-Will-Laboで開発したプロダクトのリンク集です。気になるものがあれば、ぜひ触ってみてください。</p>
+    {products.length > 0 ? (
+      <div class="grid">{products.map((p) => <ProductCard product={p} />)}</div>
+    ) : (
+      <GadgetsComingSoon />
+    )}
+  </section>
+</Base>
+
+<style>
+  .page { padding-top: 5rem; }
+  .intro { color: var(--muted); margin: -1rem 0 3rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.4rem; }
+</style>

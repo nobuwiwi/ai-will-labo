@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+interface Props { post: CollectionEntry<'blog'>; index?: number; }
+const { post, index } = Astro.props;
+---
+<li class="post reveal" data-tags={post.data.tags.join(",")}>
+  <a href={`/blog/${post.id}/`}>
+    {index !== undefined && <span class="idx mono">#{String(index).padStart(3, '0')}</span>}
+    <div class="body">
+      <div class="meta mono"><FormattedDate date={post.data.pubDate} />{post.data.tags.map((t) => <span class="tag">{t}</span>)}</div>
+      <h3>{post.data.title}</h3>
+      <p>{post.data.description}</p>
+    </div>
+    <span class="arrow mono" aria-hidden="true">›</span>
+  </a>
+</li>
+
+<style>
+  .post { border-bottom: 1px dashed var(--line); list-style: none; }
+  a { display: flex; gap: 1.4rem; align-items: center; padding: 1.5rem .4rem; color: var(--text); }
+  a:hover { text-shadow: none; background: linear-gradient(90deg, rgba(217,96,26,.06), transparent); }
+  a:hover h3 { color: var(--nixie); }
+  .idx { color: var(--brass-dim); font-size: 1.1rem; }
+  .body { flex: 1; }
+  .meta { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; color: var(--brass); font-size: .8rem; }
+  h3 { font-family: var(--serif); font-size: 1.25rem; margin: .3rem 0; transition: color .2s; }
+  p { margin: 0; color: var(--muted); font-size: .9rem; }
+  .arrow { font-size: 1.8rem; color: var(--brass-dim); transition: transform .2s, color .2s; }
+  a:hover .arrow { transform: translateX(5px); color: var(--nixie); }
+</style>

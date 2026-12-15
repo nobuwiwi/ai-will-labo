@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import NixieMeter from '../components/NixieMeter.astro';
+---
+<Base title="404 - World Line Not Found">
+  <section class="container nf">
+    <NixieMeter value="4.040404" label="ERROR: WORLD LINE NOT FOUND" />
+    <h1>この世界線には、ページが存在しないようです。</h1>
+    <a class="btn" href="/">ラボへ帰還する ›</a>
+  </section>
+</Base>
+<style>
+  .nf { text-align: center; padding-top: 7rem; display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+  h1 { font-family: var(--serif); font-size: clamp(1.1rem, 3vw, 1.5rem); margin: 0; }
+</style>

@@ -1,0 +1,168 @@
+---
+import Base from '../layouts/Base.astro';
+import NixieMeter from '../components/NixieMeter.astro';
+import Gears from '../components/Gears.astro';
+import ProductCard from '../components/ProductCard.astro';
+import GadgetsComingSoon from '../components/GadgetsComingSoon.astro';
+import PostItem from '../components/PostItem.astro';
+import { getPosts, getProducts } from '../lib';
+import { AUTHOR, SOCIAL } from '../consts';
+
+const allProducts = await getProducts();
+const products = allProducts.slice(0, 3);
+const allPosts = await getPosts();
+const posts = allPosts.slice(0, 3);
+
+const principles = [
+  { code: 'OPERATION 01', title: '小さく作り、すぐ出す', body: '1つのアイデアを最短1週間でリリース。完璧より、世界に出すことを優先します。' },
+  { code: 'OPERATION 02', title: 'AIを相棒にする', body: '設計・実装・文章・デザインまで、生成AIと協働して一人で開発を回します。' },
+  { code: 'OPERATION 03', title: '過程をすべて記録する', body: '成功も失敗も研究日誌として公開。次の誰かの「分岐点」になれば。' },
+];
+---
+<Base>
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <Gears />
+    <div class="container hero-inner">
+      <p class="eyebrow reveal">AI Indie Hacker Laboratory</p>
+      <h1 class="title reveal">
+        <span class="glitch" data-text="AI-Will-Labo">AI-Will-Labo</span>
+      </h1>
+      <p class="catch reveal">AIで、<span class="glow">望む未来の世界線</span>を選び取る。</p>
+      <div class="meter reveal"><NixieMeter value="0.571024" /></div>
+      <p class="lead reveal">
+        ここは、個人開発者 <strong class="director">{AUTHOR}</strong> が<br class="pc" />
+        AIを使って小さなプロダクトを生み出し続ける、たった一人の研究所。<br class="pc" />
+        日々の実験と発明品を記録しています。
+      </p>
+      <div class="cta reveal">
+        <a class="btn" href="/products/">発明品を見る ›</a>
+        <a class="btn ghost" href="/blog/">研究日誌を読む</a>
+      </div>
+    </div>
+    <div class="scroll mono" aria-hidden="true">SCROLL<span></span></div>
+  </section>
+
+  <!-- ===== STATUS BAR ===== -->
+  <div class="statusbar mono">
+    <div class="container sb-inner">
+      <span><i class="dot"></i>LAB STATUS: ONLINE</span>
+      <span>GADGETS: <b class="glow">{String(allProducts.length).padStart(2, '0')}</b></span>
+      <span>REPORTS: <b class="glow">{String(allPosts.length).padStart(2, '0')}</b></span>
+      <span class="hide-sp">DIRECTOR: <b class="glow">{AUTHOR.toUpperCase()}</b></span>
+    </div>
+  </div>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="section container" id="about">
+    <p class="eyebrow reveal">About the Lab</p>
+    <h2 class="section-title reveal">研究所の方針</h2>
+    <div class="principles">
+      {principles.map((p) => (
+        <div class="principle panel reveal">
+          <span class="code mono">{p.code}</span>
+          <h3>{p.title}</h3>
+          <p>{p.body}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ===== PRODUCTS ===== -->
+  <section class="section container" id="gadgets">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow reveal">Gadgets</p>
+        <h2 class="section-title reveal">発明品</h2>
+      </div>
+      <a href="/products/" class="more mono">VIEW ALL ›</a>
+    </div>
+    {products.length > 0 ? (
+      <div class="grid">{products.map((p) => <ProductCard product={p} />)}</div>
+    ) : (
+      <GadgetsComingSoon />
+    )}
+  </section>
+
+  <!-- ===== BLOG ===== -->
+  <section class="section container" id="reports">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow reveal">Lab Report</p>
+        <h2 class="section-title reveal">研究日誌</h2>
+      </div>
+      <a href="/blog/" class="more mono">VIEW ALL ›</a>
+    </div>
+    <ul class="posts">
+      {posts.map((post) => <PostItem post={post} />)}
+    </ul>
+  </section>
+
+  <!-- ===== JOIN ===== -->
+  <section class="section container">
+    <div class="join panel reveal">
+      <p class="mono join-code">// INCOMING TRANSMISSION</p>
+      <h2>ラボの最新情報を受信する</h2>
+      <p>新しい発明品のリリースや開発の裏側を発信しています。</p>
+      <div class="cta">
+        <a class="btn" href={SOCIAL.x} target="_blank" rel="noopener">X でフォロー</a>
+        <a class="btn ghost" href="/rss.xml">RSS を購読</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; min-height: calc(100vh - 68px); display: grid; place-items: center; text-align: center; padding: 5rem 0 6rem; overflow: hidden; }
+  .hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+  .hero .eyebrow::after { content: ''; width: 2.2rem; height: 1px; background: var(--brass); }
+  .title { font-family: var(--serif); font-weight: 800; font-size: clamp(2.8rem, 9vw, 6.2rem); letter-spacing: .04em; line-height: 1.1; margin: 1rem 0 .4rem; background: linear-gradient(180deg, #4a4540 0%, #1d1b19 55%, #000 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 18px rgba(0,0,0,.12)); }
+  .title .glitch::before, .title .glitch::after { -webkit-text-fill-color: currentColor; }
+  .catch { font-family: var(--serif); font-size: clamp(1.05rem, 2.6vw, 1.5rem); margin: 0 0 2.6rem; letter-spacing: .1em; }
+  .meter { margin-bottom: 2.4rem; }
+  .director { color: var(--text); font-family: var(--mono); font-size: 1.15em; letter-spacing: .08em; border-bottom: 2px solid var(--nixie); }
+  .lead { color: var(--muted); max-width: 40rem; margin: 0 0 2.2rem; }
+  .cta { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+  .scroll { position: absolute; bottom: 1.6rem; left: 50%; transform: translateX(-50%); font-size: .7rem; letter-spacing: .3em; color: var(--brass-dim); display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+  .scroll span { width: 1px; height: 38px; background: linear-gradient(var(--brass), transparent); animation: drop 2s infinite; }
+  @keyframes drop { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+  .statusbar { border-block: 1px solid var(--line); background: rgba(255,255,255,.7); font-size: .75rem; letter-spacing: .2em; color: var(--muted); }
+  .sb-inner { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 0; flex-wrap: wrap; }
+  .statusbar b { font-weight: normal; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); margin-right: .5rem; vertical-align: middle; }
+
+  .section { padding-top: 7rem; }
+  .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+  .more { font-size: .85rem; letter-spacing: .2em; margin-bottom: 2.4rem; }
+
+  .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.4rem; }
+  .principle { padding: 1.8rem 1.6rem; }
+  .principle:nth-child(2) { transition-delay: .12s; }
+  .principle:nth-child(3) { transition-delay: .24s; }
+  .code { color: var(--nixie); font-size: .75rem; letter-spacing: .25em; }
+  .principle h3 { font-family: var(--serif); font-size: 1.3rem; margin: .6rem 0 .5rem; }
+  .principle p { color: var(--muted); font-size: .92rem; margin: 0; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.4rem; }
+  .posts { padding: 0; margin: 0; border-top: 1px dashed var(--line); }
+
+  .join { text-align: center; padding: 3.5rem 1.5rem; background: radial-gradient(ellipse at 50% 0%, rgba(217,96,26,.08), transparent 70%), var(--panel); }
+  .join-code { color: var(--nixie); font-size: .8rem; letter-spacing: .25em; margin: 0; }
+  .join h2 { font-family: var(--serif); font-size: clamp(1.5rem, 3.5vw, 2.1rem); margin: .6rem 0 .4rem; }
+  .join p:not(.join-code) { color: var(--muted); margin: 0 0 2rem; }
+
+  @media (max-width: 640px) { .pc, .hide-sp { display: none; } }
+  @media (max-width: 900px), (max-height: 820px) { .scroll { display: none; } }
+</style>
+
+<script>
+  // タイトルにときどきグリッチを走らせる
+  const g = document.querySelector('.title .glitch');
+  if (g && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setInterval(() => {
+      g.classList.add('is-glitching');
+      setTimeout(() => g.classList.remove('is-glitching'), 180);
+    }, 4200);
+  }
+</script>

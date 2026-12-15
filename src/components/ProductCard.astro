@@ -1,0 +1,46 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { product: CollectionEntry<'products'>; }
+const { product } = Astro.props;
+const p = product.data;
+const statusLabel = {
+  released: 'RELEASED', beta: 'BETA', developing: 'DEVELOPING', archived: 'ARCHIVED',
+}[p.status];
+const no = String(p.no).padStart(3, '0');
+const href = p.url ?? p.repo;
+---
+<article class="card panel reveal">
+  <div class="head">
+    <span class="no mono">GADGET <b class="glow">No.{no}</b></span>
+    <span class:list={['status', 'mono', p.status]}><i></i>{statusLabel}</span>
+  </div>
+  <h3>{p.name}</h3>
+  <p class="tagline">{p.tagline}</p>
+  <p class="desc">{p.description}</p>
+  <div class="tags">{p.tags.map((t) => <span class="tag">{t}</span>)}</div>
+  <div class="actions">
+    {p.url && <a class="btn" href={p.url} target="_blank" rel="noopener">LAUNCH ›</a>}
+    {p.repo && <a class="btn ghost" href={p.repo} target="_blank" rel="noopener">SOURCE</a>}
+    {!href && <span class="mono soon">COMING SOON…</span>}
+  </div>
+</article>
+
+<style>
+  .card { box-shadow: 0 10px 30px -18px rgba(0,0,0,.25); padding: 1.8rem 1.6rem; display: flex; flex-direction: column; gap: .5rem; transition: border-color .3s, transform .3s; }
+  .card:hover { border-color: var(--text); transform: translateY(-3px); }
+  .head { display: flex; justify-content: space-between; align-items: center; font-size: .78rem; letter-spacing: .15em; color: var(--muted); }
+  .no b { font-weight: normal; font-size: 1rem; }
+  .status { display: inline-flex; align-items: center; gap: .4rem; font-size: .68rem; white-space: nowrap; }
+  .status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+  .released { color: var(--green); }
+  .beta { color: var(--nixie); }
+  .developing { color: #2f6fc4; }
+  .archived { color: var(--muted); }
+  h3 { font-family: var(--serif); font-size: 1.45rem; margin: .6rem 0 0; letter-spacing: .03em; }
+  .tagline { color: var(--brass); margin: 0; font-size: .92rem; }
+  .desc { color: var(--muted); font-size: .9rem; margin: .4rem 0 .6rem; flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .actions { display: flex; gap: .7rem; margin-top: 1.2rem; }
+  .actions .btn { padding: .55rem 1.1rem; font-size: .78rem; }
+  .soon { color: var(--muted); font-size: .8rem; letter-spacing: .2em; }
+</style>

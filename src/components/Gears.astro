@@ -1,0 +1,30 @@
+---
+// 背景の歯車装飾
+const gear = (teeth: number, r: number) => {
+  const pts: string[] = [];
+  const inner = r * 0.82;
+  for (let i = 0; i < teeth * 2; i++) {
+    const a = (Math.PI * i) / teeth;
+    const rad = i % 2 === 0 ? r : inner;
+    const a1 = a - Math.PI / teeth / 2.4, a2 = a + Math.PI / teeth / 2.4;
+    pts.push(`${(Math.cos(a1) * rad).toFixed(2)},${(Math.sin(a1) * rad).toFixed(2)}`);
+    pts.push(`${(Math.cos(a2) * rad).toFixed(2)},${(Math.sin(a2) * rad).toFixed(2)}`);
+  }
+  return pts.join(' ');
+};
+---
+<div class="gears" aria-hidden="true">
+  <svg class="g g1" viewBox="-110 -110 220 220"><polygon points={gear(18, 100)} /><circle r="62" /><circle r="22" /></svg>
+  <svg class="g g2" viewBox="-70 -70 140 140"><polygon points={gear(12, 64)} /><circle r="38" /><circle r="12" /></svg>
+  <svg class="g g3" viewBox="-110 -110 220 220"><polygon points={gear(24, 100)} /><circle r="72" /><circle r="30" /></svg>
+</div>
+
+<style>
+  .gears { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .g { position: absolute; fill: none; stroke: var(--brass); stroke-width: 1.4; opacity: .16; }
+  .g1 { width: 420px; top: -80px; right: -120px; animation: rot 60s linear infinite; }
+  .g2 { width: 220px; top: 250px; right: 230px; animation: rot 30s linear infinite reverse; }
+  .g3 { width: 520px; bottom: -260px; left: -200px; animation: rot 90s linear infinite; opacity: .1; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  @media (max-width: 700px) { .g2 { display: none; } }
+</style>

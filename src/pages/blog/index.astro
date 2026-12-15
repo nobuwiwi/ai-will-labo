@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostItem from '../../components/PostItem.astro';
+import { getPosts } from '../../lib';
+
+const posts = await getPosts();
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+---
+<Base title="研究日誌 / Lab Report" description="AI個人開発の記録・知見をまとめた研究日誌です。">
+  <section class="container page">
+    <p class="eyebrow">Lab Report</p>
+    <h1 class="section-title">研究日誌</h1>
+    <div class="tags">
+      <button class="tag active mono" data-tag="">ALL</button>
+      {tags.map((t) => <button class="tag mono" data-tag={t}>{t}</button>)}
+    </div>
+    <ul class="posts">
+      {posts.map((post, i) => <PostItem post={post} index={posts.length - i} />)}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .page { padding-top: 5rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; }
+  .tags button { background: none; cursor: pointer; padding: .3rem .8rem; }
+  .tags button:hover, .tags button.active { color: var(--nixie); border-color: var(--nixie); text-shadow: var(--glow); }
+  .posts { padding: 0; margin: 0; border-top: 1px dashed var(--line); }
+</style>
+
+<script>
+  // タグで絞り込み
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.tags button');
+  const items = document.querySelectorAll<HTMLElement>('[data-tags]');
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      buttons.forEach((x) => x.classList.toggle('active', x === b));
+      const tag = b.dataset.tag;
+      items.forEach((el) => {
+        el.hidden = !!tag && !el.dataset.tags!.split(',').includes(tag);
+      });
+    })
+  );
+</script>

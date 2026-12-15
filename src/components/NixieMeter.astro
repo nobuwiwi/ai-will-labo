@@ -1,0 +1,96 @@
+---
+// ニキシー管風の数値メーター。クリックで「世界線」を再計測（ランダム値へ遷移）
+interface Props { value?: string; size?: 'lg' | 'sm'; label?: string; }
+const { value = '0.571024', size = 'lg', label = 'WORLD-LINE DIVERGENCE' } = Astro.props;
+const chars = value.split('');
+---
+<figure class:list={['nixie-meter', size]} data-value={value}>
+  <div class="tubes" role="img" aria-label={`${label}: ${value}`}>
+    {chars.map((c) => (
+      <span class:list={['tube', { dot: c === '.' }]}>
+        <span class="mesh" aria-hidden="true"></span>
+        <span class="digit">{c}</span>
+      </span>
+    ))}
+  </div>
+  {size === 'lg' && (
+    <figcaption class="mono">
+      <span class="lamp"></span>{label}
+      <button type="button" class="shift mono" aria-label="世界線を再計測">[ RE-MEASURE ]</button>
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .nixie-meter { margin: 0; display: inline-flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .tubes {
+    display: flex; gap: .35em; padding: .6em .7em;
+    background: linear-gradient(#1b140e, #0d0a07);
+    border: 1px solid #3a2c1c;
+    border-radius: 6px;
+    box-shadow: inset 0 0 30px #000, 0 10px 40px rgba(0,0,0,.6), 0 0 0 4px #1a130c, 0 0 0 5px #3d2e1d;
+  }
+  .lg .tubes { font-size: clamp(2.2rem, 8vw, 4.6rem); }
+  .sm .tubes { font-size: 1.4rem; padding: .25em .4em; gap: .2em; box-shadow: inset 0 0 12px #000, 0 0 0 2px #3d2e1d; }
+  .tube {
+    position: relative;
+    width: .78em; height: 1.35em;
+    display: grid; place-items: center;
+    border-radius: .38em .38em .12em .12em;
+    background: radial-gradient(ellipse at 50% 30%, rgba(255,180,100,.12), rgba(40,25,15,.85) 70%);
+    border: 1px solid rgba(255, 200, 150, .18);
+    box-shadow: inset 0 .05em .2em rgba(255,255,255,.08), inset 0 -.2em .4em rgba(0,0,0,.6);
+    overflow: hidden;
+  }
+  .tube.dot { width: .42em; }
+  .mesh {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(60deg, rgba(120,90,60,.22) 1px, transparent 1px),
+      linear-gradient(-60deg, rgba(120,90,60,.22) 1px, transparent 1px);
+    background-size: .14em .24em;
+  }
+  .digit {
+    position: relative;
+    font-family: var(--mono);
+    line-height: 1;
+    color: #ffb46b;
+    text-shadow: 0 0 .04em #fff2d8, 0 0 .12em #ff8a1e, 0 0 .3em #ff6a00, 0 0 .6em rgba(255,80,0,.6);
+    animation: flicker 6s infinite;
+  }
+  .tube:nth-child(3n) .digit { animation-delay: 1.7s; }
+  .tube:nth-child(4n) .digit { animation-delay: 3.1s; }
+  figcaption { display: flex; align-items: center; gap: .7rem; font-size: .78rem; letter-spacing: .25em; color: var(--brass); flex-wrap: wrap; justify-content: center; }
+  .lamp { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); animation: blink 1.4s steps(2) infinite; }
+  .shift { background: none; border: none; color: var(--muted); cursor: pointer; letter-spacing: .15em; font-size: .75rem; }
+  .shift:hover { color: var(--nixie); text-shadow: var(--glow); }
+  @keyframes flicker { 0%, 96%, 100% { opacity: 1; } 97% { opacity: .55; } 98% { opacity: .95; } 99% { opacity: .7; } }
+  @keyframes blink { 50% { opacity: .2; } }
+</style>
+
+<script>
+  const randomValue = () => {
+    const int = Math.random() < 0.85 ? 0 : 1;
+    return `${int}.${String(Math.floor(Math.random() * 1e6)).padStart(6, '0')}`;
+  };
+
+  const roll = (meter: HTMLElement, target: string) => {
+    const digits = [...meter.querySelectorAll<HTMLElement>('.digit')];
+    digits.forEach((d, i) => {
+      if (target[i] === '.') return;
+      let n = 0;
+      const stopAt = 12 + i * 4;
+      const t = setInterval(() => {
+        d.textContent = String(Math.floor(Math.random() * 10));
+        if (++n >= stopAt) { clearInterval(t); d.textContent = target[i]; }
+      }, 45);
+    });
+    meter.dataset.value = target;
+  };
+
+  document.querySelectorAll<HTMLElement>('.nixie-meter').forEach((meter) => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) roll(meter, meter.dataset.value!);
+    meter.querySelector('.shift')?.addEventListener('click', () => roll(meter, randomValue()));
+  });
+</script>

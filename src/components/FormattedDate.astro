@@ -1,0 +1,6 @@
+---
+interface Props { date: Date; }
+const { date } = Astro.props;
+const fmt = `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+---
+<time datetime={date.toISOString()}>{fmt}</time>

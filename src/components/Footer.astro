@@ -1,0 +1,22 @@
+---
+import { SOCIAL, SITE_TITLE, AUTHOR } from '../consts';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container inner">
+    <p class="mono motto">— EVERY CHOICE SHIFTS THE WORLD LINE. —</p>
+    <div class="links mono">
+      <a href={SOCIAL.x} target="_blank" rel="noopener">X</a>
+      <a href={SOCIAL.github} target="_blank" rel="noopener">GitHub</a>
+      <a href="/rss.xml">RSS</a>
+    </div>
+    <p class="copy mono">© {year} {SITE_TITLE}. Operated by {AUTHOR}.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { margin-top: 6rem; border-top: 1px solid var(--line); padding: 3rem 0 2.5rem; text-align: center; }
+  .motto { color: var(--brass); letter-spacing: .25em; font-size: .8rem; margin: 0 0 1.2rem; }
+  .links { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1rem; letter-spacing: .15em; }
+  .copy { color: var(--muted); font-size: .75rem; margin: 0; }
+</style>

@@ -1,0 +1,86 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import { getPosts } from '../../lib';
+import { AUTHOR } from '../../consts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, prev: posts[i + 1], next: posts[i - 1] },
+  }));
+}
+
+const { post, prev, next } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, pubDate, updatedDate, tags } = post.data;
+---
+<Base title={title} description={description}>
+  <article class="container article">
+    <a href="/blog/" class="back mono">‹ LAB REPORT</a>
+    <header class="panel">
+      <p class="mono meta">
+        REPORT DATE: <FormattedDate date={pubDate} />
+        {updatedDate && <span> / UPDATED: <FormattedDate date={updatedDate} /></span>}
+        <span> / REPORTED BY: {AUTHOR}</span>
+      </p>
+      <h1>{title}</h1>
+      <p class="desc">{description}</p>
+      <div class="tags">{tags.map((t) => <span class="tag">{t}</span>)}</div>
+    </header>
+
+    {headings.length > 2 && (
+      <nav class="toc mono" aria-label="目次">
+        <p>// INDEX</p>
+        <ol>{headings.filter((h) => h.depth <= 3).map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
+
+    <div class="prose"><Content /></div>
+
+    <nav class="pager">
+      {prev ? <a href={`/blog/${prev.id}/`} class="panel"><small class="mono">‹ PREV</small>{prev.data.title}</a> : <span />}
+      {next ? <a href={`/blog/${next.id}/`} class="panel next"><small class="mono">NEXT ›</small>{next.data.title}</a> : <span />}
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .article { max-width: 780px; padding-top: 3.5rem; }
+  .back { font-size: .8rem; letter-spacing: .2em; }
+  header { padding: 2.2rem 2rem; margin: 1.4rem 0 2.5rem; }
+  .meta { color: var(--brass); font-size: .78rem; letter-spacing: .15em; margin: 0; }
+  h1 { font-family: var(--serif); font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.45; margin: .7rem 0; }
+  .desc { color: var(--muted); margin: 0 0 1rem; }
+  .tags { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .toc { border-left: 2px solid var(--brass-dim); padding: .2rem 0 .2rem 1.2rem; margin-bottom: 2.5rem; font-size: .85rem; }
+  .toc p { color: var(--nixie); margin: 0 0 .4rem; letter-spacing: .2em; }
+  .toc ol { margin: 0; padding: 0; list-style: none; }
+  .toc .d3 { padding-left: 1.2rem; }
+  .toc a { color: var(--muted); }
+  .toc a:hover { color: var(--nixie); }
+
+  .prose { font-size: 1.02rem; }
+  .prose :global(h2) { font-family: var(--serif); font-size: 1.55rem; margin: 3rem 0 1rem; padding-bottom: .4rem; border-bottom: 1px solid var(--line); position: relative; }
+  .prose :global(h2)::before { content: '▍'; color: var(--nixie); text-shadow: var(--glow); margin-right: .3rem; }
+  .prose :global(h3) { font-family: var(--serif); font-size: 1.2rem; margin: 2rem 0 .6rem; color: var(--brass); }
+  .prose :global(p), .prose :global(li) { color: #2b2825; }
+  .prose :global(a) { border-bottom: 1px dashed var(--nixie); }
+  .prose :global(code:not(pre code)) { font-family: var(--mono); background: rgba(29,27,25,.07); color: var(--nixie-hot); padding: .1em .4em; border-radius: 3px; font-size: .9em; }
+  .prose :global(pre) { font-family: var(--mono); padding: 1.2rem; border: 1px solid var(--line); border-radius: 4px; overflow-x: auto; font-size: .88rem; line-height: 1.6; }
+  .prose :global(blockquote) { margin: 1.5rem 0; padding: .4rem 1.2rem; border-left: 3px solid var(--brass); background: rgba(29,27,25,.04); color: var(--muted); }
+  .prose :global(hr) { border: none; border-top: 1px dashed var(--line); margin: 3rem 0; }
+  .prose :global(table) { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .prose :global(th), .prose :global(td) { border: 1px solid var(--line); padding: .5rem .8rem; }
+  .prose :global(th) { font-family: var(--mono); color: var(--brass); background: rgba(29,27,25,.04); }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 4rem; }
+  .pager a { padding: 1.2rem 1.4rem; display: flex; flex-direction: column; gap: .3rem; color: var(--text); font-size: .92rem; }
+  .pager a:hover { border-color: var(--nixie); text-shadow: none; }
+  .pager small { color: var(--brass); letter-spacing: .2em; }
+  .pager .next { text-align: right; }
+  @media (max-width: 600px) { .pager { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,126 @@
+/* ===== AI-Will-Labo : World-line / Nixie-tube theme ===== */
+:root {
+  /* 白地＋墨色＋グレーの歯車。ニキシー管のオレンジだけを差し色に */
+  --bg: #f5f3ef;
+  --bg-2: #ebe8e2;
+  --panel: rgba(255, 255, 255, 0.82);
+  --line: rgba(29, 27, 25, 0.16);
+  --brass: #3a3632;      /* 墨色アクセント（罫線・見出し） */
+  --brass-dim: #9d978e;
+  --nixie: #d9601a;
+  --nixie-hot: #a8430a;
+  --red: #c62f2f;
+  --green: #1f8f4e;
+  --text: #1d1b19;
+  --muted: #6b655d;
+  --mono: 'Share Tech Mono', ui-monospace, monospace;
+  --serif: 'Shippori Mincho', 'Noto Serif JP', serif;
+  --sans: 'Noto Sans JP', system-ui, sans-serif;
+  --glow: 0 0 10px rgba(255, 120, 30, .35);
+  --max: 1080px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, #ffffff, transparent 70%),
+    linear-gradient(rgba(29,27,25,.035) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(29,27,25,.035) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.8;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* ごく薄い走査線 */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 100;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.018) 0 1px, transparent 1px 4px);
+}
+
+a { color: var(--nixie); text-decoration: none; transition: color .2s, text-shadow .2s; }
+a:hover { color: var(--nixie-hot); text-shadow: var(--glow); }
+img { max-width: 100%; }
+
+.container { width: min(var(--max), 100% - 2.5rem); margin-inline: auto; }
+
+/* ---- typographic helpers ---- */
+.mono { font-family: var(--mono); letter-spacing: .08em; }
+.eyebrow {
+  font-family: var(--mono);
+  font-size: .8rem;
+  letter-spacing: .3em;
+  color: var(--brass);
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: .8rem;
+}
+.eyebrow::before { content: ''; width: 2.2rem; height: 1px; background: var(--brass); }
+.section-title {
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 700;
+  margin: .4rem 0 2rem;
+  letter-spacing: .05em;
+}
+.glow { color: var(--nixie); text-shadow: var(--glow); }
+
+/* ---- panel (brass-framed console) ---- */
+.panel {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(4px);
+  clip-path: polygon(0 14px, 14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+.panel::before, .panel::after {
+  content: ''; position: absolute; width: 14px; height: 14px; border-color: var(--brass);
+}
+.panel::before { top: 6px; right: 6px; border-top: 1px solid; border-right: 1px solid; }
+.panel::after  { bottom: 6px; left: 6px; border-bottom: 1px solid; border-left: 1px solid; }
+
+/* ---- buttons ---- */
+.btn {
+  display: inline-flex; align-items: center; gap: .6rem;
+  padding: .8rem 1.6rem;
+  font-family: var(--mono); letter-spacing: .15em; font-size: .9rem;
+  color: #fff;
+  border: 1px solid var(--text);
+  background: var(--text);
+  transition: all .25s;
+}
+.btn:hover { color: #ffb46b; text-shadow: 0 0 8px rgba(255,140,40,.8); background: #000; }
+.btn.ghost { color: var(--text); background: transparent; }
+.btn.ghost:hover { color: var(--nixie); border-color: var(--nixie); text-shadow: none; background: rgba(217,96,26,.05); }
+
+/* ---- tags ---- */
+.tag {
+  display: inline-block;
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .08em;
+  padding: .1rem .55rem;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+/* ---- glitch text ---- */
+.glitch { position: relative; display: inline-block; }
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute; inset: 0;
+  opacity: 0;
+}
+.glitch:hover::before, .glitch.is-glitching::before { opacity: .8; color: #1a9fd6; transform: translate(-2px, 1px); clip-path: inset(10% 0 55% 0); }
+.glitch:hover::after,  .glitch.is-glitching::after  { opacity: .8; color: var(--red);  transform: translate(2px, -1px); clip-path: inset(60% 0 8% 0); }
+
+/* ---- reveal on scroll ---- */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}

@@ -1,0 +1,31 @@
+---
+// Gadget が0件のときに出す「準備中」パネル
+import { SOCIAL } from '../consts';
+---
+<div class="soon panel reveal">
+  <p class="code mono">GADGET <b class="glow">No.001</b> — <span class="blink">IN DEVELOPMENT</span></p>
+  <div class="tubes" aria-hidden="true">
+    {Array.from({ length: 3 }).map(() => <span class="tube"><span class="digit">-</span></span>)}
+  </div>
+  <h3>最初の発明品を、開発中です。</h3>
+  <p>公開までもうしばらくお待ちください。開発の様子は研究日誌で記録していきます。</p>
+  <div class="actions">
+    <a class="btn ghost" href="/blog/">研究日誌を読む</a>
+    <a class="btn ghost" href={SOCIAL.github} target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+
+<style>
+  .soon { text-align: center; padding: 3rem 1.5rem; display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+  .code { font-size: .8rem; letter-spacing: .2em; color: var(--muted); margin: 0 0 1rem; }
+  .code b { font-weight: normal; }
+  .blink { color: var(--nixie); animation: blink 1.6s steps(2) infinite; }
+  .tubes { display: flex; gap: .3em; padding: .3em .5em; font-size: 2rem; background: linear-gradient(#1b140e, #0d0a07); border-radius: 6px; box-shadow: inset 0 0 14px #000, 0 0 0 3px #3d2e1d; margin-bottom: 1.2rem; }
+  .tube { width: .8em; height: 1.3em; display: grid; place-items: center; border-radius: .35em .35em .1em .1em; background: radial-gradient(ellipse at 50% 30%, rgba(255,180,100,.12), rgba(40,25,15,.85) 70%); border: 1px solid rgba(255,200,150,.18); }
+  .digit { font-family: var(--mono); color: #ffb46b; text-shadow: 0 0 .12em #ff8a1e, 0 0 .4em rgba(255,90,0,.6); }
+  h3 { font-family: var(--serif); font-size: 1.4rem; margin: 0; }
+  p:not(.code) { color: var(--muted); margin: 0 0 1.2rem; font-size: .92rem; }
+  .actions { display: flex; gap: .8rem; flex-wrap: wrap; justify-content: center; }
+  .actions .btn { padding: .55rem 1.2rem; font-size: .8rem; }
+  @keyframes blink { 50% { opacity: .35; } }
+</style>
